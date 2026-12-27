@@ -47,7 +47,7 @@ strings file.pdf | head -50</pre>
 <tr><td>exiftool, PDFs</td><td><code>exiftool -all= -overwrite_original file.pdf</code></td><td>PDF is append-only by design, so exiftool marks the old metadata as deleted rather than truly removing it. Use <code>qpdf --linearize</code> afterwards to write a clean file.</td></tr>
 <tr><td>qpdf</td><td><code>qpdf --linearize in.pdf out.pdf</code></td><td>Rewrites the file structure, dropping unreferenced objects and earlier revisions.</td></tr>
 <tr><td>Re-render the pages</td><td>Rasterise and rebuild</td><td>The most complete option: nothing from the original file structure survives into the new one.</td></tr>
-<tr><td>Windows Explorer</td><td>Properties → Details → Remove Properties</td><td>Handles the common fields. Does not reach XMP or embedded image EXIF.</td></tr>
+<tr><td>Windows Explorer</td><td>Properties → Details → Remove Properties</td><td>Handles the common fields. It may miss XMP or embedded image EXIF, so check afterwards.</td></tr>
 </table>
 
 <h2>The no-install route</h2>
