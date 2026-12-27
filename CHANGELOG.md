@@ -14,7 +14,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Each buy button opens Gumroad's checkout with that plan already chosen.
+- New screenshot in the README, with boxes that cover the text fully.
 - Docs: README rewritten in plain English, with a new share and support footer and a "You might also like" row of other apps. The hire and sponsor text was removed.
+
+### Fixed
+
+- Activating a licence key while a long PDF was open could save pages that were never shown. All pages now appear for review first, and export is refused if any page is missing from the screen.
+- The redaction test said "all assertions passed" even when a check had failed.
+- Returning visitors get the new version instead of the saved old one.
 
 ## [1.0.0] - 2026-09-21
 

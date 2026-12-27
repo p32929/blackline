@@ -167,6 +167,19 @@ const drop = $('#drop');
 ['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) load(f); });
 
+const pagesAllowed = () => licensed ? state.pageCount : Math.min(state.pageCount, FREE_PAGES);
+const pagesShown = () => document.querySelectorAll('.page').length;
+
+// Adds the pages not on screen yet, one call at a time. Pages and boxes already there stay.
+let showing = Promise.resolve();
+function showPages(){
+  return showing = showing.catch(() => {}).then(async () => {
+    $('#export').disabled = true;
+    try { while (pagesShown() < pagesAllowed()) await renderPdfPage(pagesShown() + 1); }
+    finally { $('#export').disabled = false; }
+  });
+}
+
 async function load(file){
   state.rects = []; state.name = file.name.replace(/\.[^.]+$/,'');
   $('#pages').innerHTML = ''; $('#limit').hidden = true;
@@ -175,12 +188,11 @@ async function load(file){
     state.kind = 'pdf'; state.buf = buf;
     state.pdf = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
     state.pageCount = state.pdf.numPages;
-    const shown = licensed ? state.pageCount : Math.min(state.pageCount, FREE_PAGES);
-    if (shown < state.pageCount){
+    if (pagesAllowed() < state.pageCount){
       $('#limit').hidden = false;
       $('#limit').innerHTML = `This document has <b>${state.pageCount} pages</b>. The free version redacts the first ${FREE_PAGES}. <a href="#" onclick="document.querySelector('#key').scrollIntoView({behavior:'smooth'});return false">Unlock unlimited pages →</a>`;
     }
-    for (let i = 1; i <= shown; i++) await renderPdfPage(i);
+    await showPages();
   } else if (file.type.startsWith('image/')){
     state.kind = 'image'; state.pageCount = 1;
     const url = URL.createObjectURL(file);
@@ -262,7 +274,9 @@ $('#export').onclick = async () => {
 
 async function exportPdf(){
   const out = await PDFLib.PDFDocument.create();
-  const n = licensed ? state.pageCount : Math.min(state.pageCount, FREE_PAGES);
+  const n = pagesAllowed();
+  // never put a page in the file that was not on screen for review
+  if (pagesShown() !== n) throw new Error(`${pagesShown()} pages are shown but ${n} would be saved. Open the file again.`);
   for (let i = 1; i <= n; i++){
     const page = await state.pdf.getPage(i);
     const base = page.getViewport({ scale: 1 });
@@ -308,6 +322,13 @@ $('#activate').onclick = async () => {
     if (j.success){
       licensed = true; localStorage.setItem('blackline_licensed', '1'); setLicUI();
       $('#keymsg').textContent = 'Activated. Page limit removed.';
+      if (state.kind === 'pdf'){
+        const before = pagesShown();
+        showPages().then(() => {
+          $('#limit').hidden = true;
+          if (pagesShown() > before) $('#status').textContent = 'All ' + pagesShown() + ' pages are shown now. Check the new ones before you download.';
+        }).catch(err => { $('#status').textContent = 'Failed: ' + err.message; });
+      }
     } else $('#keymsg').textContent = 'That key was not recognised.';
   } catch { $('#keymsg').textContent = 'Could not reach Gumroad — check your connection.'; }
 };
