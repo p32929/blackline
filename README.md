@@ -8,7 +8,7 @@ Black out text in a PDF so it is actually gone, not just covered up. It runs ent
 
 ## Why this exists
 
-A black rectangle drawn in Preview, Acrobat or Word sits *on top of* the text. The words are still in the file — selectable, copyable, and readable by anyone who opens it in a text editor. That is how redacted court filings and government reports keep leaking.
+A black rectangle drawn in Preview, Acrobat or Word sits *on top of* the text. The words are still in the file — selectable, copyable, and readable by anyone with a text extraction tool. That is how redacted court filings and government reports keep leaking.
 
 Blackline rebuilds every page as a flat image with your boxes burned in, then writes a fresh PDF from those images. There is no text layer left to recover, because there is no text layer at all.
 
